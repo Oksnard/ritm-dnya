@@ -33,5 +33,5 @@ const app = await NestFactory.create<NestFastifyApplication>(
 );
 app.enableShutdownHooks();
 app.useStaticAssets({ root: resolve("dist/client") });
-await app.listen(port, "127.0.0.1");
+await app.listen(port, process.env.BIND_HOST ?? "127.0.0.1");
 console.log("Ритм дня — " + (await app.getUrl()));
