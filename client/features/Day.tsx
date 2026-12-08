@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useJournal, changeJournal } from "../state/journal";
 import {
   asDate,
@@ -10,32 +10,72 @@ import {
 import { Action, Card, Heading, prettyDay, type OpenModal } from "../ui/common";
 import { Icon, type IconName } from "../ui/Icon";
 
-export function Affirmation({ date }: { date: string }) {
+const monthName = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "long",
+});
+function DayEdition({
+  date,
+  requestDate,
+}: {
+  date: string;
+  requestDate: (button: HTMLButtonElement) => void;
+}) {
+  const d = asDate(date);
+  const month = monthName
+    .formatToParts(d)
+    .find((part) => part.type === "month")?.value;
   return (
-    <section className="hero relative isolate flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl bg-night p-6 text-white md:p-8">
+    <header className="day-edition hero">
+      <div className="date-leaf">
+        <time dateTime={date} className="folio-date">
+          <span className="folio-number">{d.getDate()}</span>
+          <span className="folio-month">
+            {month}
+            <small>
+              {d.toLocaleDateString("ru-RU", { weekday: "long" })},{" "}
+              {d.getFullYear()}
+            </small>
+          </span>
+        </time>
+        <button
+          className="date-jump"
+          data-do="choose-date"
+          onClick={(event) => requestDate(event.currentTarget)}
+        >
+          <Icon name="calendar" size={16} /> Выбрать дату
+        </button>
+      </div>
       <img
-        className="absolute inset-0 -z-20 size-full object-cover object-[62%_50%]"
-        src="/assets/orbit.jpg"
+        className="woodcut"
+        src="/assets/river-print.jpg"
+        width="1080"
+        height="720"
+        fetchPriority="high"
         alt=""
       />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-night/95 via-night/55 to-transparent" />
-      <p className="flex items-center gap-2 text-xs font-bold tracking-widest text-gold uppercase">
-        <Icon name="sun" size={17} />
-        Установка дня
-      </p>
-      <h2 className="my-6 max-w-[74%] text-balance font-display text-[clamp(2rem,3vw,3rem)] leading-[1.06]">
-        {stablePick(date, AFFIRMATIONS)}
-      </h2>
-      <small className="text-xs text-white/80">Развлекательный формат</small>
-    </section>
+      <div className="daily-quote">
+        <span className="quote-rule" aria-hidden="true">
+          “
+        </span>
+        <div>
+          <h2>{stablePick(date, AFFIRMATIONS)}</h2>
+          <p>
+            Установка дня <span>/</span> Развлекательный формат
+          </p>
+        </div>
+      </div>
+    </header>
   );
 }
-export function Calendar({
+function Calendar({
   date,
   onDay,
+  activeDay,
 }: {
   date: string;
   onDay: (key: string) => void;
+  activeDay: RefObject<HTMLButtonElement | null>;
 }) {
   const marks = useJournal((s) => s.data.marks);
   const [browse, setBrowse] = useState({ anchor: date, offset: 0 });
@@ -46,14 +86,18 @@ export function Calendar({
     m = month.getMonth();
   const leading = (month.getDay() + 6) % 7,
     days = new Date(y, m + 1, 0).getDate();
+  const cellCount = Math.ceil((leading + days) / 7) * 7;
+  const first = dayKey(new Date(y, m, 1 - leading, 12));
+  const last = dayKey(new Date(y, m, cellCount - leading, 12));
+  const focusKey = date >= first && date <= last ? date : dayKey(month);
   const choose = (key: string) => {
     setBrowse({ anchor: key, offset: 0 });
     onDay(key);
   };
   return (
     <Card className="calendar">
-      <Heading action={<Icon name="calendar" />}>Календарь</Heading>
-      <div className="month mt-3 flex items-center justify-between">
+      <h2 className="sr-only">Календарь</h2>
+      <div className="month flex items-center justify-between gap-2">
         <strong className="capitalize">
           {month
             .toLocaleDateString("ru-RU", { month: "long", year: "numeric" })
@@ -75,13 +119,13 @@ export function Calendar({
           ))}
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-7 place-items-center text-center">
+      <div className="date-grid">
         {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((d) => (
-          <span key={d} className="py-1 text-[11px] text-muted">
+          <span key={d} className="weekday">
             {d}
           </span>
         ))}
-        {Array.from({ length: Math.ceil((leading + days) / 7) * 7 }, (_, i) => {
+        {Array.from({ length: cellCount }, (_, i) => {
           const d = new Date(y, m, i - leading + 1, 12),
             k = dayKey(d),
             current = k === date,
@@ -90,14 +134,8 @@ export function Calendar({
           return (
             <button
               key={k}
-              className={
-                "day relative grid h-8 w-9 place-items-center rounded-lg text-sm " +
-                (current
-                  ? "selected bg-accent font-bold text-white"
-                  : out
-                    ? "outside text-muted hover:bg-tint"
-                    : "hover:bg-tint")
-              }
+              className={"day " + (current ? "selected" : out ? "outside" : "")}
+              ref={k === focusKey ? activeDay : undefined}
               data-do="day"
               data-key={k}
               aria-label={`${prettyDay(k)} ${d.getFullYear()}${done ? ", есть отметки" : ""}`}
@@ -114,19 +152,19 @@ export function Calendar({
         })}
       </div>
       <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-xs text-muted">
-        <span>● Есть отметки</span>
+        <span className="marks-key">Есть отметки</span>
         <button
           className="text-btn"
           data-do="today"
           onClick={() => choose(dayKey())}
         >
-          Сегодня <Icon name="arrow" size={14} />
+          Сегодня
         </button>
       </div>
     </Card>
   );
 }
-export function Habits({
+function Habits({
   date,
   open,
   onDay,
@@ -157,14 +195,14 @@ export function Habits({
       >
         Привычки
       </Heading>
-      <div className="progress-label mt-4 flex justify-between text-xs text-muted">
+      <div className="progress-label">
         <span>Выполнено за день</span>
         <strong>
           {done.length} из {habits.length}
         </strong>
       </div>
       <progress
-        className="my-2 block h-1.5 w-full accent-accent"
+        className="day-progress"
         value={done.length}
         max={Math.max(1, habits.length)}
         aria-label="Выполнено за день"
@@ -214,10 +252,10 @@ export function Habits({
           </table>
         </div>
       ) : habits.length ? (
-        habits.map((h, i) => (
+        habits.map((h) => (
           <button
             key={h.id}
-            className="habit-row flex min-h-12 w-full items-center gap-3 border-b border-line py-2 text-left hover:bg-cloud"
+            className="habit-row"
             data-do="mark"
             data-key={h.id}
             aria-pressed={done.includes(h.id)}
@@ -233,38 +271,21 @@ export function Habits({
               );
             }}
           >
-            <span
-              className={
-                "symbol " +
-                [
-                  "bg-cyan-100 text-cyan-900",
-                  "bg-amber-100 text-amber-900",
-                  "bg-violet-100 text-violet-900",
-                ][i % 3]
-              }
-            >
-              <Icon name={h.icon === "water" ? "drop" : h.icon} />
-            </span>
-            <span className="min-w-0 flex-1 wrap-anywhere">{h.name}</span>
-            <span
-              className={
-                "grid size-6 shrink-0 place-items-center rounded-full border " +
-                (done.includes(h.id)
-                  ? "border-accent bg-accent text-white"
-                  : "border-slate-400")
-              }
-            >
+            <span className="habit-check">
               {done.includes(h.id) && <Icon name="check" size={16} />}
             </span>
+            <span className="habit-name">{h.name}</span>
+            <Icon name={h.icon === "water" ? "drop" : h.icon} size={19} />
           </button>
         ))
       ) : (
         <p>Добавьте первую привычку.</p>
       )}
-      <div className="mt-3 flex items-center justify-between">
+      <div className="habit-footer">
         <button
           className="text-btn"
           data-do="history"
+          aria-expanded={history}
           onClick={() => setHistory((v) => !v)}
         >
           <Icon name="history" size={15} />
@@ -280,20 +301,23 @@ const rituals = [
   ["tarot", "cards", "Карта Таро", "Вытянуть карту"],
   ["dice", "dice", "Кубик", "Бросить кубик"],
 ] as const;
-export function Rituals({ open }: { open: OpenModal }) {
+function Rituals({ open }: { open: OpenModal }) {
   return (
     <Card className="rituals">
-      <Heading action={<Icon name="stars" />}>Символы дня</Heading>
-      <p className="mt-1 text-xs text-muted">Развлекательный формат</p>
-      <div className="mt-4 divide-y divide-line">
+      <Heading
+        action={<span className="format-note">Развлекательный формат</span>}
+      >
+        Символы дня
+      </Heading>
+      <div className="ritual-list">
         {rituals.map(([kind, icon, title, sub]) => (
           <button
             key={kind}
             data-do={kind}
             onClick={() => open(kind)}
-            className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-cloud"
+            className="ritual-link"
           >
-            <span className="symbol bg-tint text-accent">
+            <span className="ritual-symbol">
               <Icon name={icon as IconName} size={22} />
             </span>
             <span className="grow">
@@ -305,5 +329,50 @@ export function Rituals({ open }: { open: OpenModal }) {
         ))}
       </div>
     </Card>
+  );
+}
+
+export function DayPlanner({
+  date,
+  onDay,
+  open,
+  notify,
+}: {
+  date: string;
+  onDay: (key: string) => Promise<void>;
+  open: OpenModal;
+  notify: (message: string) => void;
+}) {
+  const activeDay = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  function requestDate(button: HTMLButtonElement) {
+    opener.current = button;
+    activeDay.current?.focus({ preventScroll: true });
+    activeDay.current?.closest("section")?.scrollIntoView({ block: "center" });
+  }
+  async function selectDate(key: string) {
+    const button = opener.current;
+    opener.current = null;
+    await onDay(key);
+    button?.focus();
+  }
+  return (
+    <>
+      <h1 className="sr-only">Мой день</h1>
+      <DayEdition date={date} requestDate={requestDate} />
+      <div className="planner">
+        <Habits date={date} onDay={onDay} open={open} notify={notify} />
+        <div
+          className="month-pane"
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+              opener.current = null;
+          }}
+        >
+          <Calendar date={date} onDay={selectDate} activeDay={activeDay} />
+        </div>
+        <Rituals open={open} />
+      </div>
+    </>
   );
 }

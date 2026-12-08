@@ -14,16 +14,7 @@ export function Card({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <section
-      className={
-        "card rounded-2xl border border-line bg-paper p-5 md:p-6 min-w-0 " +
-        className
-      }
-    >
-      {children}
-    </section>
-  );
+  return <section className={"panel " + className}>{children}</section>;
 }
 export function Heading({
   children,
@@ -33,8 +24,8 @@ export function Heading({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="text-xl font-bold tracking-tight">{children}</h2>
+    <div className="section-heading">
+      <h2 className="section-name">{children}</h2>
       {action}
     </div>
   );

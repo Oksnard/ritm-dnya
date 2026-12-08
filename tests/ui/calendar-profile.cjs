@@ -31,15 +31,13 @@ module.exports = function register(test) {
       "Skip to content must preserve the active screen",
     );
     await p.getByRole("link", { name: "Как устроена лента" }).click();
-    assert.equal(
-      await p.locator("nav [aria-current]").innerText(),
-      "Адаптация",
-    );
+    await expect(p.locator("nav [aria-current]")).toHaveText("Адаптация");
     await p.getByRole("link", { name: "Посмотреть подборку" }).click();
+    await expect(p.locator("h1")).toHaveText("Новости для вас");
     await p.goBack();
-    assert.equal(await p.locator("h1").innerText(), "Адаптация ленты");
+    await expect(p.locator("h1")).toHaveText("Адаптация ленты");
     await p.goForward();
-    assert.equal(await p.locator("h1").innerText(), "Новости для вас");
+    await expect(p.locator("h1")).toHaveText("Новости для вас");
     await p.locator(".brand").click();
     await p.getByRole("link", { name: "Вся лента" }).click();
     for (const hash of ["day", "news", "adapt"]) {
@@ -50,7 +48,30 @@ module.exports = function register(test) {
       }
     }
     await open("missing");
-    assert.equal(await p.locator("h1").innerText(), "Мой день");
+    await expect(p.locator("h1")).toHaveText("Мой день");
+  });
+
+  test("date shortcut takes keyboard focus to the visible month and selecting a day updates the edition", async ({
+    p,
+    open,
+  }) => {
+    await open();
+    const jump = btn(p, "Выбрать дату");
+    await jump.focus();
+    await p.keyboard.press("Enter");
+    await expect(p.locator(".calendar .day.selected")).toBeFocused();
+    await btn(p, "Следующий месяц").click();
+    await jump.click();
+    const first = p.locator(".calendar .day:not(.outside)").first();
+    await expect(first).toBeFocused();
+    const next = await first.getAttribute("data-key");
+    await first.press("Enter");
+    await expect(p.locator(".folio-date")).toHaveAttribute("datetime", next);
+    await expect(jump).toBeFocused();
+    await expect(p.locator(".calendar .day.selected")).toHaveAttribute(
+      "data-key",
+      next,
+    );
   });
 
   test("modal cancellation by close, backdrop and Escape, keyboard save and focus return", async ({

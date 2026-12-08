@@ -174,3 +174,45 @@ Playwright Test: 30 passed (1.9m)
 Desktop: 18/18 button commands clicked
 Mobile: 18/18 button commands clicked
 ```
+
+## Редизайн по обратной связи, 8 декабря 2026 года
+
+Выдержки в порядке диалога. Список присланных репозиториев и решение по каждому сохранены в [разделе о дизайне](docs/architecture.md#как-выбирали-ориентиры). Технические журналы браузера и пути на компьютере исключены.
+
+**Пользователь**
+
+> если ты не заметил - дизайн стал еще более топорным
+>
+> вот эти используй (можешь не все)
+
+**Codex**
+
+> В прошлой версии я сменил палитру и иллюстрацию, но оставил почти ту же сетку одинаковых карточек. Возьму Hallmark для композиции и Vercel Web Design Guidelines для проверки интерфейса. Начну с того, насколько легко выбрать день и отметить привычку, затем проверю результат на реальных скриншотах.
+
+**Пользователь**
+
+> ты уверен, что просмотрел все проекты что я тебе скинул чтобы ты мог сделать реально отличающийся крутой дизайн? мало что меняется в твоих итерациях. выбери что то крутое и подходящее
+
+**Codex**
+
+> Пока я подробно разобрал только Hallmark и рекомендации Vercel. Твоё замечание справедливо. Просмотрю все десять репозиториев и сверю выбранное направление с альтернативами. Решение проверю на самом приложении — по тому, как выглядит и работает один и тот же день на компьютере и телефоне.
+
+> Я просмотрел все десять репозиториев и отдельно UI/UX Pro Max. Для альманаха лучше всего подходит Warm Editorial из Open Design: крупная кириллическая антиква, тёплая бумага и терракотовый акцент хорошо работают и с датой, и с газетной лентой. Из Hallmark беру композицию вокруг главного действия, а рекомендации Vercel применю к фокусу, контрасту и формам.
+
+**Запрос Codex к ImageGen**
+
+> A single landscape 3:2 wide original limited-ink linocut illustration for a sophisticated Russian naturalist's tear-off daybook, a windswept cypress-pine tree framing right side, deep forest-green engraved sweeping hills and river tracing an S toward far-left horizon, huge flat vermillion sun over pale almond sky, a few horizontal incised clouds. Visually striking screenprint with broad elegant hand-carved curves and clustered strokes, fine uneven paper grain, 1930s travel poster meets a Japanese woodblock landscape. Warm ivory paper background, very dark pine green, dusty sage and burnt vermilion only. High artistic quality. Clear silhouettes read also at 220px wide. Fill the image edge to edge, like a plate in an almanac. No letters, no numbers, no text, no frames, no UI. Main subject middle/right. Balanced composition as an individual full landscape.
+
+**Ответ ImageGen** — [пейзаж с сосной и рекой](client/public/assets/river-print.jpg).
+
+**Результаты инструментов**
+
+Браузерный аудит Hallmark сделал 15 снимков трёх маршрутов. После уменьшения высоты строк «Символов дня» осталось одно правило с замечаниями — перенос длинных ссылок. Проверка отметила заголовки новостей на разных ширинах 135 раз. Заголовки издателей показаны полностью, переносы разрешены. Строгих ошибок в рендере — 0. На одном прогоне Playwright проверка навигации прочитала название раздела до обновления React. Заменили моментальное чтение на ожидание требуемого названия и повторили проверку.
+
+```text
+Node Test: tests 15, pass 15, fail 0
+Playwright Test: 34 passed (1.4m)
+Desktop: 19/19 button commands clicked
+Mobile: 19/19 button commands clicked
+Hallmark (render): fails 0, reflex 135, warns 0
+```

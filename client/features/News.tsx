@@ -7,7 +7,13 @@ import {
   type Topic,
 } from "../../shared/contracts";
 import { useJournal, changeJournal } from "../state/journal";
-import { weights, ranked, react as recordVote } from "../state/model";
+import {
+  PROFILE_BONUS,
+  LIMIT,
+  weights,
+  ranked,
+  react as recordVote,
+} from "../state/model";
 import { Card, Heading, Action, signed, type OpenModal } from "../ui/common";
 import { Icon } from "../ui/Icon";
 const query = {
@@ -58,8 +64,11 @@ function ArticleRow({
   vote: (a: Article, v: 1 | -1) => void;
 }) {
   return (
-    <article className="article flex min-w-0 flex-col gap-3 border-t border-line py-4">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+    <article className="article">
+      <span className="rank" aria-hidden="true">
+        {String(position).padStart(2, "0")}
+      </span>
+      <div className="article-meta">
         <TopicTag topic={a.topic} />
         <span>{a.source}</span>
         <time dateTime={a.date}>
@@ -71,19 +80,19 @@ function ArticleRow({
           })}
         </time>
       </div>
-      <h3 className="font-display text-xl leading-tight">
+      <h3 className="article-title">
         <a
           className="hover:text-accent hover:underline"
           href={a.url}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {a.title} <Icon name="external" size={15} />
+          {a.title} <Icon name="external" size={13} />
         </a>
       </h3>
-      <div className="mt-auto flex items-start justify-between gap-2">
-        <details className="text-xs text-muted">
-          <summary className="cursor-pointer">Почему №{position}?</summary>
+      <div className="article-tools">
+        <details className="article-reason">
+          <summary>Почему №{position}?</summary>
           <p className="mt-2">
             Интересы {signed(weight.interest)}, оценки {signed(weight.learned)}.
             Итого {signed(weight.score)}. При равном балле выше свежая
@@ -95,7 +104,7 @@ function ArticleRow({
             <button
               key={v}
               data-do="vote"
-              className="icon-btn aria-pressed:bg-accent aria-pressed:text-white"
+              className="icon-btn"
               aria-label={v === 1 ? "Интересно" : "Не интересно"}
               title={v === 1 ? "Интересно" : "Не интересно"}
               aria-pressed={v === value}
@@ -139,12 +148,12 @@ export function News({
     notify(changes);
   }
   return (
-    <Card className={preview ? "news col-span-full" : "news"}>
+    <Card className={preview ? "news news-preview" : "news"}>
       <Heading
         action={
           preview ? (
             <a className="text-btn" href="#news">
-              Вся лента <Icon name="arrow" size={14} />
+              Вся лента
             </a>
           ) : (
             <Action
@@ -159,7 +168,7 @@ export function News({
       >
         {preview ? "Новости для вас" : "Подборка"}
       </Heading>
-      <div className="my-3 text-xs text-muted" role="status">
+      <div className="feed-status" role="status">
         {isFetching ? (
           "Загружаем новости из RSS…"
         ) : isError ? (
@@ -189,11 +198,7 @@ export function News({
           ""
         )}
       </div>
-      <div
-        className={
-          preview ? "articles grid gap-x-5 lg:grid-cols-3" : "articles"
-        }
-      >
+      <div className={preview ? "articles front-stories" : "articles"}>
         {(preview ? ordered.slice(0, 3) : ordered).map((a, i) => (
           <ArticleRow
             key={a.url}
@@ -223,7 +228,7 @@ export function Adaptation({ open }: { open: OpenModal }) {
     votes = Object.entries(data.votes).reverse();
   return (
     <div className="page-grid items-start">
-      <div className="space-y-4">
+      <div className="section-stack">
         <Card>
           <Heading>Веса тем</Heading>
           <p className="explain">
@@ -244,8 +249,19 @@ export function Adaptation({ open }: { open: OpenModal }) {
                   <th scope="row">{TOPICS[t]}</th>
                   <td>{signed(w[t].interest)}</td>
                   <td>{signed(w[t].learned)}</td>
-                  <td className="font-bold text-accent">
-                    {signed(w[t].score)}
+                  <td>
+                    <span className="score-label">{signed(w[t].score)}</span>
+                    <span className="score-track" aria-hidden="true">
+                      <i
+                        data-negative={w[t].score < 0}
+                        style={{
+                          width:
+                            (Math.abs(w[t].score) / (LIMIT + PROFILE_BONUS)) *
+                              50 +
+                            "%",
+                        }}
+                      />
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -285,7 +301,7 @@ export function Adaptation({ open }: { open: OpenModal }) {
           )}
         </Card>
       </div>
-      <aside className="space-y-4">
+      <aside className="section-stack">
         <Interests open={open} />
         <Card>
           <Heading>Порядок ленты</Heading>
@@ -294,7 +310,7 @@ export function Adaptation({ open }: { open: OpenModal }) {
             свежая публикация.
           </p>
           <a className="text-btn" href="#news">
-            Посмотреть подборку <Icon name="arrow" size={14} />
+            Посмотреть подборку
           </a>
         </Card>
       </aside>

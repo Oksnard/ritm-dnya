@@ -103,6 +103,7 @@ function workflowSuite(register) {
     const commands = [
       "add",
       "birth-for-horoscope",
+      "choose-date",
       "close",
       "confirm-reset",
       "day",

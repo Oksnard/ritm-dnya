@@ -49,11 +49,11 @@ function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
-      className="m-auto max-h-[90dvh] w-[min(460px,calc(100%-24px))] rounded-2xl border border-line bg-paper text-ink shadow-2xl backdrop:bg-night/65"
+      className="sheet"
     >
-      <div className="p-6">
+      <div className="sheet-content">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="modal-title" className="font-display text-3xl">
+          <h2 id="modal-title" className="sheet-title">
             {title}
           </h2>
           <button
@@ -128,6 +128,7 @@ function ProfileForm({
         Дата рождения
         <input
           type="date"
+          autoComplete="bday"
           min="1900-01-01"
           max={dayKey()}
           aria-invalid={Boolean(errors.birth)}
@@ -151,9 +152,7 @@ function ProfileForm({
                 type="checkbox"
                 value={t}
               />
-              <span className="inline-block rounded-full border border-line px-3 py-1.5 peer-checked:border-accent peer-checked:bg-accent peer-checked:text-white peer-focus-visible:outline-2">
-                {TOPICS[t]}
-              </span>
+              <span className="interest-choice">{TOPICS[t]}</span>
             </label>
           ))}
         </div>
@@ -209,7 +208,7 @@ function HabitForm({ saved }: { saved: () => void }) {
           required
           maxLength={60}
           autoComplete="off"
-          placeholder="Например, сделать разминку"
+          placeholder="Например, сделать разминку…"
           aria-describedby="habit-error"
         />
       </label>
@@ -257,7 +256,7 @@ function Tarot({ date }: { date: string }) {
             data-do="pick"
             data-key={i}
             aria-label={"Выбрать карту " + (i + 1)}
-            className="grid h-24 w-16 place-items-center rounded-lg border-4 border-double border-gold bg-night text-gold hover:-translate-y-1 motion-reduce:transform-none"
+            className="tarot-back"
             onClick={() =>
               void changeJournal((s) => {
                 (s.draws[date] ??= {}).card ??= v;

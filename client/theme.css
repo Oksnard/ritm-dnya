@@ -1,25 +1,41 @@
+/* Hallmark | custom daybook | editorial app | signature: a dated leaf beside a landscape print.
+   Critique: the broad reading column holds the checklist; the month occupies the margin. */
 @import "tailwindcss";
+@import "@fontsource/pt-serif/cyrillic-400.css";
+@import "@fontsource/pt-serif/latin-400.css";
+@import "@fontsource/pt-serif/cyrillic-400-italic.css";
+@import "@fontsource/pt-serif/latin-400-italic.css";
+
 @theme {
-  --color-night: #17182f;
-  --color-ink: #202036;
-  --color-muted: #55576c;
-  --color-accent: #493db0;
-  --color-lilac: #c5bfff;
-  --color-tint: #eeeafd;
-  --color-gold: #f5ce79;
-  --color-cloud: #f4f3f8;
-  --color-paper: #fdfcfe;
-  --color-line: #dcdbe5;
+  --color-night: #203c32;
+  --color-ink: #252e27;
+  --color-muted: #596258;
+  --color-accent: #9c3e25;
+  --color-tint: #e8ebdf;
+  --color-gold: #f1c891;
+  --color-cloud: #f4f2e9;
+  --color-paper: #faf8f1;
+  --color-line: #cccdbf;
+  --color-hairline: #dedfd3;
+  --color-border-strong: #848a7e;
+  --color-alert: #f4e9d1;
+  --color-error: #8e2c29;
+  --color-focus: #ab4a27;
   --font-display: "PT Serif", Georgia, serif;
-  --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Segoe UI", Arial, sans-serif;
 }
 @layer base {
+  html,
   body {
-    @apply m-0 bg-cloud font-sans text-sm leading-normal text-ink antialiased;
+    overflow-x: clip;
+  }
+  body {
+    @apply m-0 bg-paper font-sans text-base leading-normal text-ink antialiased;
   }
   button,
   summary {
     @apply cursor-pointer;
+    touch-action: manipulation;
   }
   button:disabled {
     @apply cursor-default opacity-50;
@@ -27,87 +43,483 @@
   svg {
     @apply shrink-0;
   }
-  .article h3 svg {
-    @apply inline-block;
-  }
   :focus-visible {
-    outline: 3px solid #977222;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply min-w-0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  button,
+  a,
+  input,
+  summary {
+    -webkit-tap-highlight-color: transparent;
   }
   th,
   td {
     @apply border-b border-line px-1 py-2;
   }
-  .weights th:first-child {
-    @apply text-left;
-  }
-  .weights thead {
-    @apply text-xs text-muted;
-  }
-  progress::-webkit-progress-bar {
-    @apply rounded bg-line;
-  }
-  progress::-webkit-progress-value {
-    @apply rounded bg-accent;
-  }
 }
 @layer components {
+  .measure {
+    width: min(1184px, calc(100% - clamp(40px, 9vw, 144px)));
+    margin-inline: auto;
+  }
+  .masthead {
+    @apply bg-night text-paper;
+  }
+  .mast-inner {
+    @apply flex items-center justify-between gap-5;
+    min-height: 72px;
+  }
+  .brand {
+    @apply inline-flex shrink-0 items-center gap-2 font-display;
+    font-size: 30px;
+    letter-spacing: -0.055em;
+  }
+  .mast-inner nav {
+    @apply flex items-stretch self-stretch gap-8;
+  }
+  .mast-inner nav a {
+    @apply relative flex items-center font-medium;
+    font-size: 15px;
+  }
+  .mast-inner nav a::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-3 h-0.5 bg-transparent;
+  }
+  .mast-inner nav a[aria-current="page"]::after {
+    @apply bg-gold;
+  }
+  .mast-inner nav a:hover,
+  .profile-link:hover {
+    @apply text-gold;
+  }
+  .mast-inner :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  .profile-link {
+    @apply inline-flex min-h-11 items-center gap-2 text-sm;
+  }
+  .content {
+    @apply pb-16;
+  }
+  .content:focus-visible {
+    outline-offset: -2px;
+  }
+  .day-edition {
+    @apply grid items-center;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-areas: "date print" "quote print";
+    gap: 18px clamp(28px, 5vw, 84px);
+    padding-block: clamp(24px, 3vw, 44px);
+    border-bottom: 3px double var(--color-night);
+  }
+  .date-leaf {
+    grid-area: date;
+  }
+  .folio-date {
+    @apply flex items-center;
+    gap: clamp(10px, 1.8vw, 26px);
+  }
+  .folio-number {
+    @apply font-display text-accent;
+    font-size: clamp(106px, 10.1vw, 148px);
+    line-height: 0.96;
+    letter-spacing: -0.08em;
+    margin-left: -0.045em;
+  }
+  .folio-month {
+    @apply font-display;
+    font-size: clamp(32px, 3.8vw, 56px);
+    letter-spacing: -0.045em;
+    line-height: 1.18;
+  }
+  .folio-month small {
+    @apply mt-1 block font-sans text-muted;
+    font-size: 15px;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .folio-month small::first-letter {
+    text-transform: uppercase;
+  }
+  .date-jump {
+    @apply mt-1 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-accent;
+  }
+  .date-jump:hover,
+  .text-btn:hover,
+  .article a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .woodcut {
+    grid-area: print;
+    @apply block w-full object-cover;
+    height: clamp(206px, 19vw, 268px);
+    object-position: 55% 52%;
+  }
+  .daily-quote {
+    grid-area: quote;
+    @apply flex items-start gap-3;
+  }
+  .quote-rule {
+    @apply font-display text-accent;
+    font-size: 44px;
+    line-height: 0.95;
+  }
+  .daily-quote h2 {
+    @apply font-display italic;
+    font-size: clamp(19px, 1.75vw, 26px);
+    line-height: 1.28;
+  }
+  .daily-quote p,
+  .format-note,
+  .hint,
+  .feed-status {
+    @apply text-xs text-muted;
+  }
+  .daily-quote p {
+    @apply mt-2;
+  }
+  .daily-quote p span {
+    @apply mx-1;
+  }
+  .planner,
   .page-grid {
-    @apply grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.72fr)_minmax(270px,1fr)];
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
+    column-gap: clamp(40px, 6.6vw, 104px);
+  }
+  .planner {
+    row-gap: 26px;
+    padding-block: 29px 34px;
+    grid-template-areas: "habits calendar" "rituals calendar";
+    align-items: start;
+  }
+  .habits {
+    grid-area: habits;
+  }
+  .rituals {
+    grid-area: rituals;
+  }
+  .month-pane {
+    grid-area: calendar;
+    min-width: 0;
+  }
+  .calendar {
+    @apply bg-tint;
+    padding: 18px clamp(16px, 2.1vw, 32px) 11px;
+  }
+  .section-heading,
+  .section-title {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+  .section-name,
+  .month strong,
+  .sheet-title {
+    @apply font-display font-normal;
+    letter-spacing: -0.035em;
+  }
+  .section-name {
+    font-size: clamp(24px, 2.15vw, 32px);
+    line-height: 1.2;
+  }
+  .section-title {
+    @apply border-b-[3px] border-double border-night;
+    padding-block: clamp(24px, 4vw, 60px) 24px;
+  }
+  .section-title h1 {
+    @apply font-display;
+    font-size: clamp(40px, 5.7vw, 80px);
+    line-height: 1.08;
+    letter-spacing: -0.05em;
+  }
+  .page-grid {
+    @apply pt-8;
+  }
+  .section-stack {
+    @apply min-w-0;
+  }
+  .section-stack > * + * {
+    @apply mt-8 border-t border-line pt-6;
+  }
+  .page-grid aside {
+    @apply border-l border-line pl-7;
+  }
+  .panel {
+    @apply min-w-0;
+  }
+  .progress-label {
+    @apply mt-3 flex items-center justify-between text-sm text-muted;
+  }
+  .progress-label strong {
+    @apply font-semibold text-night tabular-nums;
+  }
+  .day-progress {
+    @apply my-2 block h-1 w-full appearance-none overflow-hidden rounded-full bg-line;
+  }
+  progress::-webkit-progress-bar {
+    @apply bg-line;
+  }
+  progress::-moz-progress-bar {
+    background-color: var(--color-night);
+  }
+  progress::-webkit-progress-value {
+    background: var(--color-night);
+  }
+  .habit-row {
+    @apply flex min-h-13 w-full items-center gap-3.5 border-b border-hairline px-1 text-left leading-snug;
+  }
+  .habit-row:hover,
+  .ritual-link:hover {
+    @apply bg-tint/55;
+  }
+  .habit-row > svg {
+    @apply text-muted;
+  }
+  .habit-name {
+    @apply min-w-0 flex-1 wrap-anywhere;
+  }
+  .habit-check {
+    @apply grid size-[23px] shrink-0 place-items-center rounded-[5px] border border-border-strong;
+  }
+  .habit-row[aria-pressed="true"] .habit-check {
+    @apply border-night bg-night text-paper;
+  }
+  .habit-row[aria-pressed="true"] .habit-name {
+    @apply text-muted line-through;
+    text-decoration-color: var(--color-border-strong);
+  }
+  .habit-footer {
+    @apply flex items-center justify-between gap-3 pt-1.5;
+  }
+  .month strong {
+    font-size: clamp(21px, 1.7vw, 26px);
+  }
+  .date-grid {
+    @apply mt-3 grid grid-cols-7 place-items-center text-center;
+  }
+  .weekday {
+    @apply mb-1 text-xs text-muted;
+  }
+  .day {
+    @apply relative grid h-9 w-full max-w-11 place-items-center rounded-md text-sm tabular-nums;
+  }
+  .day:hover {
+    @apply bg-night/10;
+  }
+  .day.outside {
+    @apply text-muted;
+  }
+  .day.selected {
+    @apply bg-night font-semibold text-paper;
+  }
+  .marks-key::before {
+    content: "";
+    @apply mr-2 inline-block size-1.5 rounded-full bg-night align-middle;
+  }
+  .history {
+    @apply tabular-nums;
+  }
+  .history button {
+    @apply min-h-8 min-w-6 text-accent underline;
+  }
+  .ritual-list {
+    @apply mt-3 grid grid-cols-3 border-y border-line;
+  }
+  .ritual-link {
+    @apply flex min-h-12 min-w-0 items-center gap-2 px-2.5 py-2 text-left;
+  }
+  .ritual-link:first-child {
+    @apply pl-0;
+  }
+  .ritual-link + .ritual-link {
+    @apply border-l border-line;
+  }
+  .ritual-symbol {
+    @apply text-accent;
+  }
+  .ritual-link strong {
+    @apply block text-sm leading-tight font-semibold;
+  }
+  .ritual-link small {
+    @apply mt-0.5 block text-xs leading-tight text-muted;
+  }
+  .ritual-link > svg {
+    @apply hidden;
   }
   .soft-btn,
   .primary,
-  .text-btn,
-  .icon-btn {
-    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold;
+  .icon-btn,
+  .text-btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 text-sm font-medium;
+  }
+  .soft-btn,
+  .primary {
+    @apply min-h-10 rounded-md px-3.5;
   }
   .soft-btn {
-    @apply bg-tint px-3 py-2 text-accent hover:bg-lilac/60;
+    @apply border border-line bg-paper text-night hover:border-night;
   }
   .primary {
-    @apply bg-accent px-4 py-2.5 text-white hover:brightness-110;
+    @apply bg-accent text-paper hover:brightness-110;
   }
   .icon-btn {
-    @apply size-8 border border-line bg-paper hover:bg-tint;
+    @apply size-9 rounded-full border border-line text-night hover:border-night;
+  }
+  .calendar .icon-btn {
+    @apply border-transparent hover:bg-night/10;
   }
   .text-btn {
-    @apply py-1 text-accent hover:underline;
+    @apply min-h-10 text-accent;
   }
-  .symbol {
-    @apply grid size-9 shrink-0 place-items-center rounded-xl;
+  .news-preview {
+    @apply border-t-[3px] border-double border-night pt-6;
+  }
+  .front-stories {
+    @apply grid grid-cols-3 gap-x-6;
+  }
+  .feed-status {
+    @apply my-3 leading-relaxed;
+  }
+  .article {
+    @apply flex min-w-0 flex-col gap-2 border-t border-line py-5;
+  }
+  .rank {
+    display: none;
+  }
+  .news:not(.news-preview) .article {
+    display: grid;
+    grid-template-columns: clamp(36px, 4.5vw, 62px) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 12px;
+  }
+  .news:not(.news-preview) .rank {
+    @apply row-span-3 block self-start font-display italic text-accent tabular-nums;
+    font-size: clamp(26px, 3vw, 42px);
+    line-height: 1.1;
+  }
+  .news:not(.news-preview) .article:first-child .article-title {
+    font-size: clamp(26px, 2.7vw, 39px);
+  }
+  .news:not(.news-preview) :is(.article-title, .article-meta, .article-tools) {
+    grid-column: 2;
+  }
+  .score-label {
+    @apply block tabular-nums;
+  }
+  .score-track {
+    @apply relative mx-auto mt-1 block h-1 w-16 max-w-full rounded-full bg-tint;
+  }
+  .score-track::before {
+    content: "";
+    @apply absolute top-[-1px] left-1/2 h-1.5 w-px bg-border-strong;
+  }
+  .score-track i {
+    @apply absolute top-0 left-1/2 h-full bg-night;
+  }
+  .score-track i[data-negative="true"] {
+    @apply right-1/2 left-auto bg-accent;
+  }
+  .day[aria-current="date"]:not(.selected) {
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  }
+  .article-meta {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted;
   }
   .topic {
-    @apply inline-block rounded-md bg-tint px-2 py-0.5 text-xs font-semibold text-accent;
+    @apply inline-block text-sm font-semibold text-accent;
   }
-  .t-travel {
-    @apply bg-cyan-100 text-cyan-900;
+  .article-title {
+    @apply font-display;
+    font-size: clamp(21px, 2vw, 29px);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
   }
-  .t-culture {
-    @apply bg-rose-100 text-rose-900;
+  .article-title a {
+    overflow-wrap: anywhere;
   }
-  .t-sport {
-    @apply bg-green-100 text-green-900;
+  .article-title svg {
+    @apply inline-block text-muted;
   }
-  .t-tech {
-    @apply bg-amber-100 text-amber-900;
+  .article-tools {
+    @apply mt-auto flex items-start justify-between gap-3 pt-1;
+  }
+  .article-reason {
+    @apply min-w-0 text-sm text-muted;
+  }
+  .article-reason summary {
+    @apply w-fit py-2;
+  }
+  .article-tools .icon-btn[aria-pressed="true"] {
+    @apply border-night bg-night text-paper;
   }
   .explain {
-    @apply my-4 text-sm leading-relaxed text-muted;
+    @apply my-4 text-base leading-relaxed text-muted;
+  }
+  .pills {
+    @apply items-center;
+  }
+  .pills .topic {
+    @apply border-b border-line;
+  }
+  .weights {
+    @apply tabular-nums;
+  }
+  .weights th:first-child {
+    @apply text-left;
+  }
+  .weights th,
+  .weights td {
+    @apply py-3;
+  }
+  .weights thead {
+    @apply bg-tint text-sm text-muted;
+  }
+  .weights tbody th {
+    @apply font-medium;
+  }
+  .weights :is(th, td):first-child {
+    @apply pl-2;
+  }
+  .weights tbody td:last-child {
+    @apply font-semibold text-accent;
+  }
+  .sheet {
+    @apply m-auto max-h-[90dvh] w-[min(460px,calc(100%-24px))] overscroll-contain rounded-md border border-line bg-paper text-ink shadow-xl;
+  }
+  .sheet::backdrop {
+    @apply bg-night/55;
+  }
+  .sheet-content {
+    padding: clamp(20px, 4vw, 32px);
+  }
+  .sheet-title {
+    @apply text-3xl;
   }
   .hint {
-    @apply mt-1 text-xs text-muted;
+    @apply mt-1 leading-relaxed;
   }
   .field {
     @apply mt-4 flex flex-col gap-1.5 font-semibold;
   }
   .field input {
-    @apply min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base font-normal;
+    @apply min-h-11 min-w-0 w-full rounded-md border border-border-strong bg-paper px-3 text-base font-normal;
+  }
+  .interest-choice {
+    @apply inline-flex min-h-10 items-center rounded-md border border-line px-3 text-sm peer-checked:border-night peer-checked:bg-night peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus;
   }
   .error {
-    @apply mt-2 text-sm text-red-800 empty:hidden;
+    @apply mt-2 text-sm text-error empty:hidden;
   }
   .reading {
-    @apply my-4 rounded-xl bg-tint p-5 text-center;
+    @apply my-5 border-y border-line bg-tint/55 px-5 py-6 text-center;
   }
   .reading svg {
     @apply mx-auto text-accent;
@@ -115,10 +527,141 @@
   .reading h3 {
     @apply my-2 font-display text-3xl;
   }
+  .tarot-back {
+    @apply my-3 grid h-28 w-[4.5rem] place-items-center rounded-sm border-4 border-double border-gold bg-night text-gold;
+  }
   .warning {
-    @apply rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-950;
+    @apply border-l-2 border-accent bg-alert px-3 py-2 text-sm text-ink;
   }
   .warning button {
-    @apply underline;
+    @apply min-h-7 font-medium text-accent underline;
+  }
+  .toast {
+    @apply pointer-events-none fixed bottom-4 left-1/2 z-20 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-md bg-night px-4 py-2.5 text-sm text-paper shadow-lg empty:hidden;
+  }
+  @media (max-width: 760px) {
+    .mast-inner {
+      @apply gap-x-2 gap-y-0;
+      min-height: 56px;
+    }
+    .mast-inner nav {
+      @apply gap-4;
+    }
+    .planner,
+    .page-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .planner {
+      grid-template-areas: "habits" "calendar" "rituals";
+      row-gap: 24px;
+    }
+    .page-grid aside {
+      @apply mt-7 border-t border-l-0 border-line pt-6 pl-0;
+    }
+    .day {
+      @apply max-w-12;
+    }
+    .front-stories {
+      @apply grid-cols-1;
+    }
+  }
+  @media (max-width: 580px) {
+    .mast-inner {
+      @apply grid grid-cols-[1fr_auto];
+    }
+    .mast-inner .brand {
+      font-size: 25px;
+      padding-top: 5px;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+    }
+    .profile-link {
+      @apply row-start-1 col-start-2 justify-end self-end;
+    }
+    .mast-inner nav {
+      @apply col-span-2 row-start-2 justify-between gap-1;
+    }
+    .mast-inner nav a {
+      @apply min-h-10;
+      font-size: 14px;
+    }
+    .mast-inner nav a::after {
+      @apply bottom-0;
+    }
+    .day-edition {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+      grid-template-areas: "date print" "quote quote";
+      gap: 15px 12px;
+      padding-block: 20px;
+    }
+    .folio-date {
+      @apply block;
+    }
+    .folio-number {
+      font-size: 77px;
+      line-height: 0.94;
+    }
+    .folio-month {
+      @apply block;
+      font-size: 31px;
+    }
+    .folio-month small {
+      @apply mt-0 text-xs;
+    }
+    .woodcut {
+      height: 168px;
+      object-position: 63% 50%;
+    }
+    .date-jump {
+      @apply mt-0;
+    }
+    .daily-quote {
+      @apply gap-2;
+    }
+    .daily-quote h2 {
+      font-size: 19px;
+    }
+    .daily-quote p {
+      @apply mt-1;
+    }
+    .planner {
+      padding-block: 21px 26px;
+    }
+    .ritual-list {
+      @apply grid-cols-1;
+    }
+    .ritual-link,
+    .ritual-link:first-child {
+      @apply gap-3 px-1 py-2;
+    }
+    .ritual-link + .ritual-link {
+      @apply border-t border-l-0;
+    }
+    .ritual-link > svg {
+      @apply block;
+    }
+    .section-title {
+      @apply items-start;
+    }
+    .history :is(th, td) {
+      @apply px-0.5;
+    }
+    .format-note {
+      font-size: 11px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .habit-check,
+    .tarot-back {
+      transition: transform 140ms ease-out;
+    }
+    .habit-row:active .habit-check {
+      transform: scale(0.9);
+    }
+    .tarot-back:hover {
+      transform: translateY(-3px);
+    }
   }
 }
