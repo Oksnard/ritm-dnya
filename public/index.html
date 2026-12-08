@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f1" />
+    <meta
+      name="description"
+      content="Личный альманах с календарём, привычками и новостями по вашим интересам."
+    />
+    <title>Ритм дня — личный альманах</title>
+    <link rel="icon" href="assets/sun.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">К содержанию</a>
+    <header>
+      <div class="top wrap">
+        <a class="brand" href="#day" aria-label="Ритм дня, на главную"
+          ><img src="assets/sun.svg" width="38" height="38" alt="" /><span
+            >Ритм дня</span
+          ></a
+        >
+        <nav aria-label="Разделы">
+          <a href="#day">Мой день</a><a href="#news">Новости</a
+          ><a href="#adapt">Адаптация</a>
+        </nav>
+        <button class="profile-button" data-do="profile">
+          <i data-icon="user"></i><span>Профиль</span>
+        </button>
+      </div>
+    </header>
+    <main id="content" class="wrap" tabindex="-1"></main>
+    <footer class="wrap">
+      <span>Ритм дня</span><span>Личный альманах</span>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div id="modal-body"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>Для работы альманаха включите JavaScript.</noscript>
+  </body>
+</html>
