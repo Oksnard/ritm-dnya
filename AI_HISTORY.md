@@ -160,7 +160,7 @@ PASS profile, date validation, calendar, habits, reload, readings, voting, reset
 
 > Editorial astronomy illustration for the hero of a sophisticated personal almanac. Horizontal panorama 3:1. Beautiful 1970s astronomical museum screenprint, ultra-dark midnight indigo #181a35 background, irregular cream and golden halftone engraving of a giant ringed planet in the RIGHT HALF above a tiny silhouette of an observatory dome on a rugged distant indigo landscape at the bottom right. The planet has ochre, ivory, coral bands, tilted sweeping orbital rings, intricately stippled chromolithograph texture. A few faint fine curved orbit diagrams and sparse stars. Left 48 percent deliberately calm, very dark, uncluttered negative space for text overlay later. Sophisticated color separations, matte paper print, remarkable astronomical poster with tactile grain. No text, no margins, no numbers, no labels, no type.
 
-ImageGen вернул [иллюстрацию для карточки дня](client/public/assets/orbit.jpg). Число звёзд проектов проверено в GitHub API. Подборка и архитектурное ревью записаны в [разборе решений](docs/architecture.md).
+ImageGen вернул [иллюстрацию для карточки дня в версии до редизайна](https://github.com/Oksnard/ritm-dnya/blob/b929d6e3df6af588b98134530419656d809f8b90/client/public/assets/orbit.jpg). Число звёзд проектов проверено в GitHub API. Подборка и архитектурное ревью записаны в [разборе решений](docs/architecture.md).
 
 **Codex**
 
