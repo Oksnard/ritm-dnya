@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const { chromium } = require("playwright-core");
+const { expect } = require("@playwright/test");
 
 async function run() {
   const base = process.env.APP_URL || "http://127.0.0.1:8000";
@@ -10,7 +11,9 @@ async function run() {
   const browser = await chromium.launch({
     ...(process.env.BROWSER_PATH
       ? { executablePath: process.env.BROWSER_PATH }
-      : { channel: "msedge" }),
+      : process.platform === "win32"
+        ? { channel: "msedge" }
+        : {}),
     headless: true,
   });
   const dir = process.env.SCREENSHOT_DIR;
@@ -31,7 +34,7 @@ async function run() {
   const shot = async (name, fullPage = false) => {
     if (!dir) return;
     await fs.mkdir(dir, { recursive: true });
-    await page.waitForTimeout(100);
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: path.join(dir, name + ".png"),
       fullPage,
@@ -61,12 +64,11 @@ async function run() {
       .click();
     await shot("profile");
     await page.getByText("Сохранить профиль", { exact: true }).click();
-    assert.equal(
-      await page.locator(".article .topic").first().innerText(),
-      "Наука",
-    );
+    await expect(page.locator("dialog")).toBeHidden();
+    await expect(page.locator(".article .topic").first()).toHaveText("Наука");
     await click("mark", "water");
     await click("mark", "book");
+    await expect(page.locator(".progress-label strong")).toHaveText("2 из 3");
     await page.reload();
     await page.locator(".article h3").first().waitFor();
     assert.equal(
@@ -86,17 +88,18 @@ async function run() {
     await click("add");
     await page.locator("input[name=habit]").fill("Разминка");
     await page.getByText("Добавить привычку", { exact: true }).click();
+    await expect(page.locator("dialog")).toBeHidden();
     await page.reload();
     await page.getByRole("button", { name: "Разминка", exact: true }).waitFor();
     const chosen = await page.locator(".day.selected").getAttribute("data-key");
     await page.locator(".day:not(.selected):not(.outside)").first().click();
-    assert.equal(
-      await page.locator('[data-key="water"]').getAttribute("aria-pressed"),
+    await expect(page.locator('[data-key="water"]')).toHaveAttribute(
+      "aria-pressed",
       "false",
     );
     await click("day", chosen);
-    assert.equal(
-      await page.locator('[data-key="water"]').getAttribute("aria-pressed"),
+    await expect(page.locator('[data-key="water"]')).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
     await click("history");
@@ -153,13 +156,13 @@ async function run() {
     await candidate
       .getByRole("button", { name: "Интересно", exact: true })
       .click();
-    assert.ok((await position()) < oldPos);
+    await expect.poll(position).toBeLessThan(oldPos);
     await page
       .locator("article")
       .first()
       .getByRole("button", { name: "Не интересно", exact: true })
       .click();
-    assert.equal(await position(), 1);
+    await expect.poll(position).toBe(1);
     console.log(`Observed promotion: ${target}, position ${oldPos} -> 1.`);
     await page.locator(".article summary").first().click();
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -179,7 +182,7 @@ async function run() {
     assert.equal(await targetWeight.innerText(), "+2");
     await click("reset");
     await click("confirm-reset");
-    assert.equal(await targetWeight.innerText(), "0");
+    await expect(targetWeight).toHaveText("0");
     assert.equal(
       await page
         .locator(".weights tr")

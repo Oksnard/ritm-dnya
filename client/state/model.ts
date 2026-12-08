@@ -1,15 +1,10 @@
-export const TOPICS = {
-  science: "Наука",
-  tech: "Наука и техника",
-  culture: "Культура",
-  travel: "Путешествия",
-  sport: "Спорт",
-};
+import type { Journal } from "./schema.ts";
+import { topicIds, type Article, type Topic } from "../../shared/contracts.ts";
 export const STORAGE_KEY = "ritm-dnya:v1";
 export const PROFILE_BONUS = 3;
 export const VOTE_STEP = 2;
 export const LIMIT = 6;
-export const defaults = () => ({
+export const defaults = (): Journal => ({
   version: 1,
   profile: { birth: "", interests: [] },
   habits: [
@@ -24,35 +19,35 @@ export const defaults = () => ({
 });
 
 export function dayKey(date = new Date()) {
-  const pad = (x) => String(x).padStart(2, "0");
+  const pad = (x: number) => String(x).padStart(2, "0");
   return [
     String(date.getFullYear()).padStart(4, "0"),
     pad(date.getMonth() + 1),
     pad(date.getDate()),
   ].join("-");
 }
-export const asDate = (key) => new Date(key + "T12:00:00");
-export function validDay(key) {
+export const asDate = (key: string) => new Date(key + "T12:00:00");
+export function validDay(key: string) {
   return (
     typeof key === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(key) &&
     dayKey(asDate(key)) === key
   );
 }
-export function birthdayError(key, today = dayKey()) {
+export function birthdayError(key: string, today = dayKey()) {
   if (!validDay(key)) return "Введите существующую дату рождения.";
   if (key > today) return "Дата рождения ещё не наступила.";
   if (key < "1900-01-01") return "Введите дату начиная с 1 января 1900 года.";
   return "";
 }
-export function age(birth, today = dayKey()) {
+export function age(birth: string, today = dayKey()) {
   return (
     Number(today.slice(0, 4)) -
     Number(birth.slice(0, 4)) -
     (today.slice(5) < birth.slice(5) ? 1 : 0)
   );
 }
-export function zodiac(birth) {
+export function zodiac(birth: string) {
   const names = [
     "Козерог",
     "Водолей",
@@ -72,17 +67,28 @@ export function zodiac(birth) {
   const month = Number(birth.slice(5, 7)) - 1;
   return names[month + Number(Number(birth.slice(8)) >= cutoffs[month])];
 }
-export function weights(state) {
+export function weights(state: Journal) {
   const rows = Object.fromEntries(
-    Object.keys(TOPICS).map((t) => [
+    topicIds.map((t) => [
       t,
       {
         interest: state.profile.interests.includes(t) ? PROFILE_BONUS : 0,
         positive: 0,
         negative: 0,
+        score: 0,
+        learned: 0,
       },
     ]),
-  );
+  ) as Record<
+    Topic,
+    {
+      interest: number;
+      positive: number;
+      negative: number;
+      score: number;
+      learned: number;
+    }
+  >;
   for (const vote of Object.values(state.votes)) {
     if (rows[vote.topic] && [1, -1].includes(vote.value))
       rows[vote.topic][vote.value === 1 ? "positive" : "negative"]++;
@@ -96,7 +102,7 @@ export function weights(state) {
   }
   return rows;
 }
-export function ranked(articles, state) {
+export function ranked(articles: Article[], state: Journal) {
   const w = weights(state);
   return [...articles].sort(
     (a, b) =>
@@ -105,7 +111,7 @@ export function ranked(articles, state) {
       (a.url < b.url ? -1 : a.url > b.url ? 1 : 0),
   );
 }
-export function react(state, article, value) {
+export function react(state: Journal, article: Article, value: 1 | -1) {
   if (state.votes[article.url]?.value === value)
     delete state.votes[article.url];
   else
@@ -115,7 +121,7 @@ export function react(state, article, value) {
       value,
     };
 }
-export function toggleMark(state, day, id) {
+export function toggleMark(state: Journal, day: string, id: string) {
   const marks = state.marks[day] || [];
   const updated = marks.includes(id)
     ? marks.filter((x) => x !== id)
@@ -123,7 +129,7 @@ export function toggleMark(state, day, id) {
   if (updated.length) state.marks[day] = updated;
   else delete state.marks[day];
 }
-export function addHabit(state, name, id) {
+export function addHabit(state: Journal, name: string, id: string) {
   const clean = name.trim().replace(/\s+/g, " ");
   if (!clean || clean.length > 60)
     return "Введите название от 1 до 60 символов.";
@@ -136,12 +142,12 @@ export function addHabit(state, name, id) {
   state.habits.push({ id, name: clean, icon: "sprout" });
   return "";
 }
-export function stablePick(key, items) {
+export function stablePick<T>(key: string, items: readonly T[]) {
   let hash = 2166136261;
   for (const char of key) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return items[(hash >>> 0) % items.length];
 }
-export function randomInt(max) {
+export function randomInt(max: number) {
   const ceiling = Math.floor(4294967296 / max) * max;
   const buf = new Uint32Array(1);
   do {

@@ -1,3 +1,4 @@
+import type { Article } from "../../shared/contracts.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -12,7 +13,7 @@ import {
   toggleMark,
   addHabit,
   stablePick,
-} from "../public/model.mjs";
+} from "../../client/state/model.ts";
 
 test("calendar dates and birth dates reject overflow and the future", () => {
   assert.equal(validDay("2024-02-29"), true);
@@ -40,17 +41,18 @@ test("marks are isolated by calendar date and toggle reversibly", () => {
 test("habit names normalize and reject duplicates and blank strings", () => {
   const s = defaults();
   assert.equal(addHabit(s, "  Сделать  зарядку ", "new"), "");
-  assert.equal(s.habits.at(-1).name, "Сделать зарядку");
+  assert.equal(s.habits.at(-1)?.name, "Сделать зарядку");
   assert.ok(addHabit(s, "сделать зарядку", "dup"));
   assert.ok(addHabit(s, " ", "empty"));
 });
-const a = {
+const a: Article = {
+  source: "Источник",
   title: "A",
   url: "https://test.invalid/a",
   topic: "science",
   date: "2026-12-07T10:00:00Z",
 };
-const b = {
+const b: Article = {
   ...a,
   title: "B",
   url: "https://test.invalid/b",

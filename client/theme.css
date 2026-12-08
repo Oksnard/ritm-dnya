@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@theme {
+  --color-night: #17182f;
+  --color-ink: #202036;
+  --color-muted: #55576c;
+  --color-accent: #493db0;
+  --color-lilac: #c5bfff;
+  --color-tint: #eeeafd;
+  --color-gold: #f5ce79;
+  --color-cloud: #f4f3f8;
+  --color-paper: #fdfcfe;
+  --color-line: #dcdbe5;
+  --font-display: "PT Serif", Georgia, serif;
+  --font-sans: "Inter", "Segoe UI", Arial, sans-serif;
+}
+@layer base {
+  body {
+    @apply m-0 bg-cloud font-sans text-sm leading-normal text-ink antialiased;
+  }
+  button,
+  summary {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-default opacity-50;
+  }
+  svg {
+    @apply shrink-0;
+  }
+  .article h3 svg {
+    @apply inline-block;
+  }
+  :focus-visible {
+    outline: 3px solid #977222;
+    outline-offset: 3px;
+  }
+  th,
+  td {
+    @apply border-b border-line px-1 py-2;
+  }
+  .weights th:first-child {
+    @apply text-left;
+  }
+  .weights thead {
+    @apply text-xs text-muted;
+  }
+  progress::-webkit-progress-bar {
+    @apply rounded bg-line;
+  }
+  progress::-webkit-progress-value {
+    @apply rounded bg-accent;
+  }
+}
+@layer components {
+  .page-grid {
+    @apply grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.72fr)_minmax(270px,1fr)];
+  }
+  .soft-btn,
+  .primary,
+  .text-btn,
+  .icon-btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold;
+  }
+  .soft-btn {
+    @apply bg-tint px-3 py-2 text-accent hover:bg-lilac/60;
+  }
+  .primary {
+    @apply bg-accent px-4 py-2.5 text-white hover:brightness-110;
+  }
+  .icon-btn {
+    @apply size-8 border border-line bg-paper hover:bg-tint;
+  }
+  .text-btn {
+    @apply py-1 text-accent hover:underline;
+  }
+  .symbol {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl;
+  }
+  .topic {
+    @apply inline-block rounded-md bg-tint px-2 py-0.5 text-xs font-semibold text-accent;
+  }
+  .t-travel {
+    @apply bg-cyan-100 text-cyan-900;
+  }
+  .t-culture {
+    @apply bg-rose-100 text-rose-900;
+  }
+  .t-sport {
+    @apply bg-green-100 text-green-900;
+  }
+  .t-tech {
+    @apply bg-amber-100 text-amber-900;
+  }
+  .explain {
+    @apply my-4 text-sm leading-relaxed text-muted;
+  }
+  .hint {
+    @apply mt-1 text-xs text-muted;
+  }
+  .field {
+    @apply mt-4 flex flex-col gap-1.5 font-semibold;
+  }
+  .field input {
+    @apply min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base font-normal;
+  }
+  .error {
+    @apply mt-2 text-sm text-red-800 empty:hidden;
+  }
+  .reading {
+    @apply my-4 rounded-xl bg-tint p-5 text-center;
+  }
+  .reading svg {
+    @apply mx-auto text-accent;
+  }
+  .reading h3 {
+    @apply my-2 font-display text-3xl;
+  }
+  .warning {
+    @apply rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-950;
+  }
+  .warning button {
+    @apply underline;
+  }
+}
