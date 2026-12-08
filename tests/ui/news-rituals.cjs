@@ -143,11 +143,7 @@ module.exports = function (test) {
     await noOverflow(p);
     assert.deepEqual((await state(p)).votes, {});
     await nav(p, "day");
-    const preview = (await p.locator("article h3 a").allTextContents()).map(
-      (s) => s.trim(),
-    );
-    assert.deepEqual(
-      preview,
+    await expect(p.locator("article h3 a")).toHaveText(
       sorted.slice(0, 3).map((a) => a.title),
     );
     for (const a of sorted.slice(0, 3)) {

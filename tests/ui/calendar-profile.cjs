@@ -179,18 +179,19 @@ module.exports = function register(test) {
           await checkbox.locator("..").click();
       }
       await btn(p, "Сохранить профиль").click();
+      await expect(p.locator("dialog")).toBeHidden();
       for (let j = 0; j < names.length; j++) {
         const expected = mask & (1 << j) ? "+3" : "0";
-        assert.deepEqual(
-          await weightRow(p, keys[j]).locator("td").allTextContents(),
-          [expected, "0", expected],
-        );
+        await expect(weightRow(p, keys[j]).locator("td")).toHaveText([
+          expected,
+          "0",
+          expected,
+        ]);
       }
     }
     const selected = (await state(p)).profile.interests;
     await p.reload();
-    assert.deepEqual(
-      await p.locator(".pills .topic").allTextContents(),
+    await expect(p.locator(".pills .topic")).toHaveText(
       selected.map((k) => topics[k]),
     );
     await nav(p, "news");
@@ -230,7 +231,7 @@ module.exports = function register(test) {
     }
     assert.ok(sayings.size > 1);
     await btn(p, "Сегодня").click();
-    assert.equal(await p.locator(".hero h2").innerText(), initial);
+    await expect(p.locator(".hero h2")).toHaveText(initial);
     await btn(p, "Предыдущий месяц").click();
     await btn(p, "Предыдущий месяц").click();
     assert.match(await p.locator(".month strong").innerText(), /Декабрь 2023/);

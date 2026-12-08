@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { test } = require("@playwright/test");
+const { test, expect } = require("@playwright/test");
 
 const root = path.resolve(__dirname, "../..");
 const archive = JSON.parse(
@@ -33,10 +33,13 @@ const weightRow = (p, topic) =>
 const nav = async (p, hash) => {
   await p.locator(`nav a[href="#${hash}"]`).click();
   await p.waitForURL((u) => u.hash === "#" + hash);
+  await expect(p.locator(`nav a[href="#${hash}"]`)).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 };
 const state = (p) =>
   p.evaluate((key) => JSON.parse(localStorage.getItem(key)), storeKey);
-const pressed = (locator) => locator.getAttribute("aria-pressed");
 const close = async (p) => {
   await btn(p, "Закрыть").click();
   await p.locator("dialog").waitFor({ state: "hidden" });
@@ -137,7 +140,6 @@ module.exports = {
   weightRow,
   nav,
   state,
-  pressed,
   close,
   noOverflow,
   workflowSuite,
